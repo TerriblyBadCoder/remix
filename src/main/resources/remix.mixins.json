@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "package": "net.atired.remix.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "BlocksAttacksMixin",
+    "CrossbowItemMixin",
+    "ExampleMixin",
+    "GUIMixin",
+    "ItemMixin",
+    "PlayerMixin",
+    "PostChainMixin",
+    "RenderSystemMixin",
+    "RXGameRendererMixin",
+    "TagOfSacrificeLivingMixin",
+    "TagOfSacrificeLivingRendererMixin",
+    "TagOfSacrificeRenderStateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+	}
+}

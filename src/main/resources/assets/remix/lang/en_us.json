@@ -1,0 +1,19 @@
+{
+  "itemGroup.remix": "Example Mod Tab",
+  "block.remix.example_block": "Example Block",
+  "effect.remix.brace": "Brace",
+  "item.remix.slate_fling": "Imbuement Slate",
+  "item.remix.slate_recoil": "Imbuement Slate",
+  "item.remix.slate_bash": "Imbuement Slate",
+  "item.remix.slate_beam": "Imbuement Slate",
+  "slate.remix.fling": "Fling",
+  "slate.remix.recoil": "Recoil",
+  "slate.remix.bash": "Bash",
+  "slate.remix.beam": "Beam",
+
+  "item.remix.apple_bread": "Apple Bread",
+  "item.remix.mud_ball": "Mud Ball",
+  "item.remix.gold_chip_cookie": "Golden Chip Cookie",
+
+  "item.remix.tag_of_sacrifice": "Tag Of Sacrifice"
+}

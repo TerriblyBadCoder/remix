@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "remix",
+	"version": "${version}",
+	"name": "REMIX",
+	"description": "Test",
+	"authors": [
+		"A Tire Guy"
+	],
+	"contact": {
+		"sources": " "
+	},
+	"license": "ARR",
+	"icon": "assets/remix/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+          "net.atired.remix.REMIX"
+		],
+		"client": [
+			"net.atired.remix.client.REMIXClient"
+		],
+		"fabric-datagen": [
+			"net.atired.remix.client.REMIXDataGenerator"
+		]
+	},
+	"mixins": [
+		"remix.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
