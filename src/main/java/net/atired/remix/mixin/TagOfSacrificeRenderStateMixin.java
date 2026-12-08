@@ -70,6 +70,18 @@ public class TagOfSacrificeRenderStateMixin implements TaggedRenderStateAccessor
     }
 
     @Unique
+    private float dirt=0;
+    @Override
+    public float getDirt() {
+        return this.dirt;
+    }
+
+    @Override
+    public void setDirt(float dirt) {
+        this.dirt=dirt;
+    }
+
+    @Unique
     private int bashed=0;
     @Override
     public int getBashedTime() {

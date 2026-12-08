@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "$":  "minecraft:gold_ingot",
+    "#":  "minecraft:cookie"
+  },
+  "pattern": [
+    " $ ",
+    "$#$",
+    " $ "
+  ],
+  "result": {
+    "id": "remix:gold_chip_cookie"
+  }
+}

@@ -10,6 +10,7 @@ public interface TaggedAccessor {
     void setBrace(float stuck);
     float getDirt();
     void setDirt(float stuck);
+    float getVisualDirt();
     int getStuckTags();
     int getTimeToDeath();
     void setStuckTags(int stuck);

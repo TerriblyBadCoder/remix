@@ -17,6 +17,38 @@ import net.minecraft.util.Util;
 import java.util.function.BiFunction;
 
 public class RXRenderLayers {
+    public static final RenderPipeline.Snippet ENTITY_SNIPPET_DITHER_LIT  = RenderPipeline.builder(new RenderPipeline.Snippet[]{RenderPipelines.MATRICES_FOG_SNIPPET})
+            .withVertexShader(REMIX.id("core/dither_lit"))
+            .withFragmentShader(REMIX.id("core/dither_lit"))
+            .withBindGroupLayout( BindGroupLayout.builder().withUniform("DynamicRemixUniforms",UniformType.UNIFORM_BUFFER).build())
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+            .withVertexBinding(0, DefaultVertexFormat.ENTITY)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+            .withBindGroupLayout( BindGroupLayout.builder().withUniform("Sampler4", UniformType.COMBINED_IMAGE_SAMPLER).build())
+            .withBindGroupLayout(BindGroupLayouts.LIGHTING)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
+
+            .buildSnippet();
+
+    public static final RenderPipeline ENTITY_DITHER_LIT_CULL_PL = RenderPipelines.register(
+            RenderPipeline.builder(new RenderPipeline.Snippet[]{ENTITY_SNIPPET_DITHER_LIT})
+                    .withLocation(REMIX.id("pipeline/entity_dither_lit_cull"))
+                    .withShaderDefine("ALPHA_CUTOUT", 0.1F)
+                    .withShaderDefine("PER_FACE_LIGHTING")
+                    .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).withCull(false).build());
+
+    public static final BiFunction<Identifier,Integer, RenderType> ENTITY_DITHER_LIT_CULL= Util.memoize((texture,integer) -> {
+        RenderSetup state = RenderSetup.builder(ENTITY_DITHER_LIT_CULL_PL)
+                .setOitPipelines(RenderPipelines.OIT_ENTITY_CULL)
+                .withTexture("Sampler0", texture)
+                .useLightmap().useOverlay().affectsCrumbling().sortOnUpload().setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE).createRenderSetup();
+        return RenderType.create("entity_dither_lit_cull", state);
+    });
+    public static RenderType entityDither_LitCull(Identifier location) {
+        return ENTITY_DITHER_LIT_CULL.apply(location,1);
+    }
     public static final RenderPipeline.Snippet ENTITY_SNIPPET_DITHER  = RenderPipeline.builder(new RenderPipeline.Snippet[]{RenderPipelines.MATRICES_FOG_SNIPPET})
             .withVertexShader(REMIX.id("core/dither"))
             .withFragmentShader(REMIX.id("core/dither"))

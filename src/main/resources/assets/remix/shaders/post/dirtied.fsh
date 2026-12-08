@@ -92,17 +92,21 @@ void main() {
     fracted.x -= fract(fracted.x*160.0)/160.0;
     fracted.y -= fract(fracted.y*90.0)/90.0;
     fragColor = texture(InSampler, texCoord);
-    float lengthed = (length(fracted-0.5))*1.3*clamp(pow(CameraPos.y,2),0.0,0.7);
+    float lengthed = max(length(fracted-0.5)-0.33+CameraPos.y/4.3,0.0)*1.6*clamp(pow(CameraPos.y,0.33),0.0,1)*0.7*0.8;
     lengthed+=abs(cnoise(vec3(fracted*vec2(7.0,12.0)+vec2(0,sin(fracted.x*6.0+GameTime*160.0)*1.2),GameTime*200.0)))/1.0*lengthed;
-    lengthed-=fract(lengthed*32.0)/32.0;
-    float noisy=abs(cnoise(vec3(fracted*vec2(14.0,14.0)+vec2(30,sin(fracted.x*2.0+GameTime*240.0)*2.0),GameTime*400.0)))/1.0*lengthed;
+    lengthed-=fract(lengthed*16.0)/16.0;
+    float noisy=abs(cnoise(vec3(fracted*vec2(14.0,14.0)+vec2(30,sin(fracted.x*2.0-GameTime*240.0)*2.0+GameTime*800.0),GameTime*400.0)))/1.0;
+    noisy-=fract(noisy*9.0)/9.0;
     fragColor.xyz*=1.0-lengthed*0.4;
-    vec3 off = vec3(0.95,0.8,0.7)*0.56*(noisy/0.7)+vec3(0.2,0.17,0.25)*(1.0-noisy/0.7);
-    noisy=abs(cnoise(vec3(fracted*vec2(24.0,8.0)+vec2(80,sin(fracted.x*2.0+GameTime*240.0)*2.0),GameTime*400.0)))/1.0*lengthed;
+    vec3 off = vec3(0.95,0.8,0.7)*0.56*(noisy/0.7)+vec3(0.25,0.27,0.27)*(1.0-noisy/0.7);
+    noisy=abs(cnoise(vec3(fracted*vec2(24.0,8.0)+vec2(80,sin(fracted.x*2.0+GameTime*240.0)*2.0+GameTime*900.0),GameTime*400.0)))/1.0;
+    noisy-=fract(noisy*9.0)/9.0;
     off.z*=max(noisy-0.122,0)*2.5+1;
     off.z+=max(noisy-0.122,0)*0.1;
     off.y*=max(noisy-0.122,0)*1.8+1;
     off.x*=max(noisy-0.122,0)*1.4+1;
-    off*=0.6f;
+    off*=0.4f;
+    fragColor.xyz*=1.0-CameraPos.y/5.0f;
+
     fragColor.xyz=off*lengthed/0.7+fragColor.xyz*(1.0-lengthed/0.7);
 }

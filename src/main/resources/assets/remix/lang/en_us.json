@@ -10,7 +10,11 @@
   "slate.remix.recoil": "Recoil",
   "slate.remix.bash": "Bash",
   "slate.remix.beam": "Beam",
-
+  "slate.remix.i_fling": "Spears",
+  "slate.remix.i_recoil": "Crossbows",
+  "slate.remix.i_bash": "Shields",
+  "slate.remix.i_beam": "Swords",
+  "main.remix": "REMIX",
   "item.remix.apple_bread": "Apple Bread",
   "item.remix.mud_ball": "Mud Ball",
   "item.remix.gold_chip_cookie": "Golden Chip Cookie",

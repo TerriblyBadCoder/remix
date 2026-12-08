@@ -15,10 +15,7 @@ import net.atired.remix.client.shaders.RXClientProxy;
 import net.atired.remix.init.RXEntityInit;
 import net.atired.remix.init.RXItemComponentInit;
 import net.atired.remix.init.RXParticleInit;
-import net.atired.remix.networking.BracePayload;
-import net.atired.remix.networking.FlingPayload;
-import net.atired.remix.networking.TaggedPayload;
-import net.atired.remix.networking.VelSyncPayload;
+import net.atired.remix.networking.*;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
@@ -53,6 +50,7 @@ public class REMIXClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(FlingPayload.TYPE, FlingPayload::handleData);
 		ClientPlayNetworking.registerGlobalReceiver(BracePayload.TYPE, BracePayload::handleData);
 		ClientPlayNetworking.registerGlobalReceiver(VelSyncPayload.TYPE, VelSyncPayload::handleData);
+		ClientPlayNetworking.registerGlobalReceiver(DirtyPayload.TYPE, DirtyPayload::handleData);
 
 		ParticleProviderRegistry.getInstance().register(RXParticleInit.TAG_PARTICLE, TagParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(RXParticleInit.SPARK_PARTICLE, SparkParticle.Provider::new);

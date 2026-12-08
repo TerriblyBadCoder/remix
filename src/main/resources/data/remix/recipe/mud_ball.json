@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:mud"
+  ],
+  "result": {
+    "count": 4,
+    "id": "remix:mud_ball"
+  }
+}

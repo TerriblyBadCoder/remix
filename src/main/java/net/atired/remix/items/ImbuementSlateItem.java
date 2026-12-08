@@ -62,6 +62,9 @@ public class ImbuementSlateItem extends Item {
     @Override
     public void appendHoverText(ItemStack itemStack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag tooltipFlag) {
         builder.accept(Component.translatable("slate."+this.identifier.getNamespace()+"."+this.identifier.getPath()).withColor(TextColor.GRAY));
+        builder.accept(Component.literal("    ").append(Component.literal("Applied on stack click").withColor(0x607885)));
+        builder.accept(Component.literal("Applies to: ").withColor(TextColor.GRAY));
+        builder.accept(Component.literal("    ").append(Component.translatable("slate."+this.identifier.getNamespace()+".i_"+this.identifier.getPath()).withColor(0x839caa)));
         super.appendHoverText(itemStack, context, display, builder, tooltipFlag);
     }
 

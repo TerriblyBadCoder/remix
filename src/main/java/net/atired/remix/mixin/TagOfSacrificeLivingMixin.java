@@ -34,6 +34,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -45,8 +47,10 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(LivingEntity.class)
 public abstract class TagOfSacrificeLivingMixin extends Entity implements TaggedAccessor {
@@ -73,6 +77,8 @@ public abstract class TagOfSacrificeLivingMixin extends Entity implements Tagged
     private float dirt=0;
     @Unique
     private int stuckTagsTimeBeforeKill =-1;
+    @Unique
+    private int dirtied =0;
     @Override
     public int getStuckTags() {
         return stuckTags;
@@ -95,6 +101,7 @@ public abstract class TagOfSacrificeLivingMixin extends Entity implements Tagged
 
     @Override
     public void setDirt(float dirt) {
+        this.dirtied=Math.max(this.dirtied+5,90);
         this.dirt = dirt;
     }
     @Override
@@ -117,11 +124,19 @@ public abstract class TagOfSacrificeLivingMixin extends Entity implements Tagged
         this.dragAway = dragAway;
     }
 
+    @Unique
+    private float lerpedDirt=0;
+    @Override
+    public float getVisualDirt() {
+        return this.lerpedDirt;
+    }
     @Inject(method = "Lnet/minecraft/world/entity/LivingEntity;hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z",at=@At("HEAD"),cancellable = true)
     private void doNoHarm(final ServerLevel level, final DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir){
         LivingEntity living = (LivingEntity) (Entity)this;
-        if(living!=null&&source.is(DamageTypes.SPEAR)){
-            if( living.level() instanceof ServerLevel serverLevel&&source.getEntity() instanceof TaggedAccessor accessor){
+        if(living!=null&&source.is(DamageTypes.SPEAR)&&source.getEntity() instanceof LivingEntity sourced){
+            boolean mHand=sourced.getMainHandItem().has(RXItemComponentInit.IMBUEMENT_TYPE)&&sourced.getMainHandItem().is(ItemTags.SPEARS);
+            boolean aHand=sourced.getUseItem().has(RXItemComponentInit.IMBUEMENT_TYPE)&&sourced.getUseItem().is(ItemTags.SPEARS);
+            if( living.level() instanceof ServerLevel serverLevel&&source.getEntity() instanceof TaggedAccessor accessor&&(mHand||aHand)){
                 if(getDragAway()>0){
                     cir.cancel();
                     cir.setReturnValue(false);
@@ -226,9 +241,14 @@ public abstract class TagOfSacrificeLivingMixin extends Entity implements Tagged
         if(getBashedTime()>0){
             original*=1.5;
         }
+        return original/(1.0f-this.dirt/ 4.2f);
+    }
+    @ModifyReturnValue(method = "Lnet/minecraft/world/entity/LivingEntity;getAttributeValue(Lnet/minecraft/core/Holder;)D",at=@At("RETURN"))
+    private double speed(double original,final Holder<Attribute> attribute){
+        if(attribute.is(Attributes.MOVEMENT_SPEED))
+            return original*(1.0f-this.dirt/ 1.8f);
         return original;
     }
-
     @Override
     public int getEvilLower() {
         return evilLower;
@@ -239,10 +259,16 @@ public abstract class TagOfSacrificeLivingMixin extends Entity implements Tagged
         evilLower-=1;
     }
 
+
     @Inject(method = "tick",at=@At("TAIL"))
     private void tickTock(CallbackInfo ci){
-
-        this.dirt*=0.9f;
+        this.lerpedDirt=Mth.lerp(0.12f,this.lerpedDirt,this.dirt);
+        this.setDeltaMovement(this.getDeltaMovement().scale(1.0f - this.dirt / 12.05f));
+        if(this.dirtied<=0){
+            this.dirt*=0.7f;
+        }else{
+            this.dirtied-=1;
+        }
         if(getDragAway()>0){
             setDragAway(getDragAway()-1);
             LivingEntity living = this.livingEntity;

@@ -58,7 +58,7 @@ public class RXItemInit {
     public static final Item MUD_BALL = register(
             create("mud_ball"),
             MudBallItem::new,
-            new Item.Properties()
+            new Item.Properties().stacksTo(16)
     );
     public static Identifier FLING = REMIX.id("fling");
     public static final Item SLATE_FLING = register(

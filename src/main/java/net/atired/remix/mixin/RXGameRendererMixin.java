@@ -32,7 +32,7 @@ public class RXGameRendererMixin implements GameRendererPoolAccessor {
     @Inject(method = "Lnet/minecraft/client/renderer/GameRenderer;applyPostEffects()V",at=@At("TAIL"))
     private void processMixinDoohickey(CallbackInfo ci){
         if(Minecraft.getInstance().player instanceof TaggedAccessor accessor){
-            REMIXClient.PROXY.lerpedDirt= Mth.lerp(0.03f,REMIXClient.PROXY.lerpedDirt,accessor.getDirt()>0.1?1f:0);
+            REMIXClient.PROXY.lerpedDirt= Mth.lerp(0.09f,REMIXClient.PROXY.lerpedDirt,accessor.getDirt());
             DynamicRemixUniforms.set(new Vector3f(0,REMIXClient.PROXY.lerpedDirt,0),0);
         }
         PostChain postEffectProcessor = Minecraft.getInstance().getShaderManager().getPostChain(REMIX.id("dirtied"), LevelTargetBundle.MAIN_TARGETS);

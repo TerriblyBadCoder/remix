@@ -53,6 +53,8 @@ public abstract class TagOfSacrificeLivingRendererMixin<T extends LivingEntity, 
     }
     @Unique
     private static final Identifier RECOIL = REMIX.id("textures/entity/recoil_line.png");
+    @Unique
+    private static final Identifier MUDDY = REMIX.id("textures/entity/muddy.png");
 
     @Inject(method = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",at=@At("HEAD"))
     private void renderStuff(final S state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera, CallbackInfo ci){
@@ -64,7 +66,33 @@ public abstract class TagOfSacrificeLivingRendererMixin<T extends LivingEntity, 
             poseStack.translate(0,state.boundingBoxHeight/2,0);
             poseStack.mulPose(new Transformation(null,new Quaternionf().rotationZYX(state.ageInTicks/2.0f+accessor.getId(),state.ageInTicks/3.0f+accessor.getId(),state.ageInTicks/12.0f+accessor.getId()),null,null));
             poseStack.translate(0,-state.boundingBoxHeight/2,0);
+        }
+        if(state instanceof TaggedRenderStateAccessor accessor && accessor.getDirt()>0){
+            poseStack.pushPose();
+            float scaled = state.boundingBoxWidth*1.3f+0.1f;
+            float dirty = accessor.getDirt()*1.2f;
+            submitNodeCollector.submitCustomGeometry(poseStack,RXRenderLayers.entityDither_LitCull(MUDDY),(pose,vert)->{
+                Vec3 vec1 = new Vec3(scaled,0,0).yRot(-state.ageInTicks/32.0f).scale(Mth.sin(state.ageInTicks/20)/7+1);
+                for (int i = 0; i < 8; i++) {
+                    Vec3 vec2 = new Vec3(scaled,0,0).yRot(((i+1))/8.0f*(float)Math.PI*2.0f-state.ageInTicks/32.0f).scale(Mth.sin((i+1)*3.14f/8f*6.0f+state.ageInTicks/20)/7+1);
+                    vertex(pose,vert,vec1.x,0,vec1.z,i/2.0f,state.ageInTicks/90.0f,0,0,-1,state.lightCoords,dirty/2);
+                    vertex(pose,vert,vec2.x,0,vec2.z,(i+1)/2.0f,state.ageInTicks/90.0f,0,0,-1,state.lightCoords,dirty/2);
+                    vertex(pose,vert,vec2.x,-dirty*0.3f,vec2.z,(i+1)/2.0f,state.ageInTicks/90.0f-0.3f*dirty,0,0,-1,state.lightCoords,0);
+                    vertex(pose,vert,vec1.x,-dirty*0.3f,vec1.z,i/2.0f,state.ageInTicks/90.0f-0.3f*dirty,0,0,-1,state.lightCoords,0);
+                    vertex(pose,vert,vec1.x,0,vec1.z,i/2.0f,state.ageInTicks/90.0f,0,0,1,state.lightCoords,dirty/2);
+                    vertex(pose,vert,vec2.x,0,vec2.z,(i+1)/2.0f,state.ageInTicks/90.0f,0,0,1,state.lightCoords,dirty/2);
+                    vertex(pose,vert,vec2.x*(1+dirty/4),dirty+Mth.sin(((i+1))/4.0f*(float)Math.PI*4.0f+state.ageInTicks/12.0f)/5.5,vec2.z*(1+dirty/4),(i+1)/2.0f,dirty+Mth.sin(((i+1))/4.0f*(float)Math.PI*4.0f+state.ageInTicks/12.0f)/5.5f+state.ageInTicks/90.0f,0,0,1,state.lightCoords,0);
+                    vertex(pose,vert,vec1.x*(1+dirty/4),dirty+Mth.sin((i)/4.0f*(float)Math.PI*4.0f+state.ageInTicks/12.0f)/5.5,vec1.z*(1+dirty/4),i/2.0f,dirty+Mth.sin((i)/4.0f*(float)Math.PI*4.0f+state.ageInTicks/12.0f)/5.5f+state.ageInTicks/90,0,0,1,state.lightCoords,0);
 
+
+                    vertex(pose,vert,vec1.x,0,vec1.z,i/2.0f,state.ageInTicks/90.0f,0,0,-1,state.lightCoords,dirty/2);
+                    vertex(pose,vert,vec2.x,0,vec2.z,(i+1)/2.0f,state.ageInTicks/90.0f,0,0,-1,state.lightCoords,dirty/2);
+                    vertex(pose,vert,vec2.x*(1+dirty),dirty/8+Mth.sin(((i+1))/4.0f*(float)Math.PI*4.0f+state.ageInTicks/12.0f)/5.5/8,vec2.z*(1+dirty),(i+1)/2.0f,dirty+Mth.sin(((i+1))/4.0f*(float)Math.PI*4.0f+state.ageInTicks/12.0f)/5.5f+state.ageInTicks/90f,0,0,-1,state.lightCoords,0);
+                    vertex(pose,vert,vec1.x*(1+dirty),dirty/8+Mth.sin((i)/4.0f*(float)Math.PI*4.0f+state.ageInTicks/12.0f)/5.5/8,vec1.z*(1+dirty),i/2.0f,dirty+Mth.sin((i)/4.0f*(float)Math.PI*4.0f+state.ageInTicks/12.0f)/5.5f+state.ageInTicks/90,0,0,-1,state.lightCoords,0);
+                    vec1=vec2;
+                }
+            });
+            poseStack.popPose();
         }
         if(state instanceof TaggedRenderStateAccessor accessor && accessor.getRecoilTime()>0){
             Vec3 dir = accessor.getDelta().scale(4);
@@ -89,6 +117,7 @@ public abstract class TagOfSacrificeLivingRendererMixin<T extends LivingEntity, 
             accessor.setBashedTime(taggedAccessor.getBashedTime());
             accessor.setId(entity.getId());
             accessor.setDelta(entity.getDeltaMovement());
+            accessor.setDirt(taggedAccessor.getVisualDirt());
             accessor.setRecoilTime(taggedAccessor.getRecoilTime());
             accessor.extractItemGroupRenderState(entity,RXItemInit.TAG_OF_SACRIFICE.getDefaultInstance(),this.itemModelResolver);
         }
@@ -151,7 +180,7 @@ public abstract class TagOfSacrificeLivingRendererMixin<T extends LivingEntity, 
                 float maxY = eyeHeight;
                 float sin = 1.0f;
                 if(timed>=0){
-                    sin-=Mth.sin((timed-20)/13.0f*3.14f)*3.0f;
+                    sin-=Mth.sin((timed-20)/13.0f*(float)Math.PI)*3.0f;
                 }
                 float f3 = (Mth.lerp(f, 0, maxX)-maxX/2.0f)*1.4f*(Mth.sin(aged*5.0f+1.8f)*0.2f+1.2f)*sin;
                 float f4 = Mth.lerp(f1, maxY/3, maxY*1.5f)*(Mth.cos(aged*5.0f+1.8f)*0.2f+1.2f);
@@ -162,7 +191,7 @@ public abstract class TagOfSacrificeLivingRendererMixin<T extends LivingEntity, 
                 f = -1.0F * (f * 2.0F - 1.0F);
                 f1 = -1.0F * (f1 * 2.0F - 1.0F);
                 f2 = -1.0F * (f2 * 2.0F - 1.0F);
-                renderStuckItem(poseStack,submitNodeCollector, packedLight, a, f, f1, f2, tickCount,timed*3.14f/4.0f,sin,vec);
+                renderStuckItem(poseStack,submitNodeCollector, packedLight, a, f, f1, f2, tickCount,timed*(float)Math.PI/4.0f,sin,vec);
                 poseStack.popPose();
             }
         }
@@ -174,7 +203,7 @@ public abstract class TagOfSacrificeLivingRendererMixin<T extends LivingEntity, 
     private static void renderStuckItem(PoseStack poseStack,SubmitNodeCollector submitNodeCollector, int packedLight, TaggedRenderStateAccessor accessor, float x, float y, float z, float partialTick, float time, float sin, Vec3 old) {
         float f = Mth.sqrt(x * x + z * z);
         float yrot =((float)(Math.atan2((double)x, (double)z)));
-        float xrot = -((float)(Math.atan2((double)y, (double)f)))-3.14f/2.0f;
+        float xrot = -((float)(Math.atan2((double)y, (double)f)))-(float)Math.PI/2.0f;
         if(sin>0.5){
             poseStack.pushPose();
             sin=(float)Math.pow(sin,0.5f);

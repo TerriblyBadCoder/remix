@@ -19,6 +19,9 @@ public interface TaggedRenderStateAccessor {
     int getRecoilTime();
 
     void setRecoilTime(int recoilTime);
+    float getDirt();
+
+    void setDirt(float dirt);
     int getBashedTime();
 
     void setBashedTime(int bashed);

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "$":  "minecraft:copper_ingot",
+    "#":  "minecraft:totem_of_undying"
+  },
+  "pattern": [
+    "  $",
+    "$#$",
+    " $ "
+  ],
+  "result": {
+    "count": 8,
+    "id": "remix:tag_of_sacrifice"
+  }
+}

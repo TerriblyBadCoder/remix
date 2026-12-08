@@ -5,9 +5,12 @@
   "mixins": [
     "BlocksAttacksMixin",
     "CrossbowItemMixin",
+    "DirtyEntityMixin",
     "ExampleMixin",
     "GUIMixin",
+    "HUDMixin",
     "ItemMixin",
+    "LocalPlayerMixin",
     "PlayerMixin",
     "PostChainMixin",
     "RenderSystemMixin",
